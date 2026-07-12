@@ -29,6 +29,7 @@ flat regardless of how many objects a bucket holds.
   - [docker-compose](#docker-compose)
   - [From source](#from-source)
 - [Prometheus configuration](#prometheus-configuration)
+- [Grafana dashboard](#grafana-dashboard)
 - [Project layout](#project-layout)
 - [Development](#development)
 - [How it works internally](#how-it-works-internally)
@@ -266,6 +267,18 @@ increase(s3_bucket_size_bytes[1d])
 # Alert when a scrape has been failing
 s3_bucket_scrape_success == 0
 ```
+
+## Grafana dashboard
+
+A ready-made dashboard lives in [`grafana/dashboard.json`](grafana/dashboard.json).
+It shows total size, object count, daily growth and scrape health across all
+buckets, a sortable per-bucket overview table, and per-bucket time series
+(repeated via a `bucket` template variable).
+
+Import it via **Dashboards → New → Import** (or `Import JSON`) and pick your
+Prometheus data source when prompted — the dashboard references it through a
+`Datasource` template variable, so it works against any Prometheus instance
+without editing.
 
 ## Project layout
 
