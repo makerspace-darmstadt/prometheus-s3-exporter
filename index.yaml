@@ -1,0 +1,28 @@
+apiVersion: v1
+entries:
+  prometheus-s3-exporter:
+  - apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-07-12T17:39:17.366494+02:00"
+    description: A Prometheus exporter for Hetzner Object Storage and other S3-compatible
+      Ceph RadosGW endpoints.
+    digest: 2ed9307a0c829504aab280da25dfa10d6a18a2d116e5fe6beaf45aaa0d53a007
+    home: https://github.com/makerspace-darmstadt/prometheus-s3-exporter
+    keywords:
+    - prometheus
+    - exporter
+    - s3
+    - hetzner
+    - ceph
+    - monitoring
+    maintainers:
+    - name: Makerspace Darmstadt
+      url: https://github.com/makerspace-darmstadt
+    name: prometheus-s3-exporter
+    sources:
+    - https://github.com/makerspace-darmstadt/prometheus-s3-exporter
+    type: application
+    urls:
+    - https://github.com/makerspace-darmstadt/prometheus-s3-exporter/releases/download/prometheus-s3-exporter-0.1.0/prometheus-s3-exporter-0.1.0.tgz
+    version: 0.1.0
+generated: "2026-07-12T17:39:17.365739+02:00"
