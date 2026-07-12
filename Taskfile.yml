@@ -1,0 +1,105 @@
+# https://taskfile.dev — run `task` to list available tasks.
+version: "3"
+
+vars:
+  BINARY: prometheus-s3-exporter
+  MODULE: github.com/makerspace-darmstadt/prometheus-s3-exporter
+  CMD: ./cmd/prometheus-s3-exporter
+  # Build output directory (git-ignored).
+  OUT: .out
+  DIST: .out/dist
+  IMAGE: ghcr.io/makerspace-darmstadt/prometheus-s3-exporter
+  # Version from git if available, otherwise "dev".
+  VERSION:
+    sh: git describe --tags --always --dirty 2>/dev/null || echo dev
+  LDFLAGS: -s -w -X main.version={{.VERSION}}
+  # Cross-compile matrix for `task release` (GOOS/GOARCH pairs).
+  PLATFORMS: >-
+    linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64
+
+env:
+  CGO_ENABLED: "0"
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+    silent: true
+
+  tidy:
+    desc: Resolve and prune module dependencies
+    cmds:
+      - go mod tidy
+
+  fmt:
+    desc: Format all Go source
+    cmds:
+      - go fmt ./...
+
+  vet:
+    desc: Run go vet
+    cmds:
+      - go vet ./...
+
+  test:
+    desc: Run unit tests
+    cmds:
+      - go test ./... {{.CLI_ARGS}}
+
+  test:cover:
+    desc: Run tests with a coverage summary
+    cmds:
+      - go test -cover ./...
+
+  build:
+    desc: Compile the binary for the local platform into ./.out
+    cmds:
+      - mkdir -p {{.OUT}}
+      - go build -trimpath -ldflags "{{.LDFLAGS}}" -o {{.OUT}}/{{.BINARY}} {{.CMD}}
+      - echo "built {{.OUT}}/{{.BINARY}} ({{.VERSION}})"
+
+  run:
+    desc: 'Build and run locally (reads .env — copy from .env.example)'
+    deps: [build]
+    dotenv: [".env"]
+    cmds:
+      - "{{.OUT}}/{{.BINARY}}"
+
+  release:
+    desc: Cross-compile release binaries into ./.out/dist for all target platforms
+    cmds:
+      - rm -rf {{.DIST}}
+      - mkdir -p {{.DIST}}
+      - for: { var: PLATFORMS, split: " " }
+        cmd: |
+          platform="{{.ITEM}}"
+          os="${platform%/*}"; arch="${platform#*/}"
+          ext=""; [ "$os" = "windows" ] && ext=".exe"
+          out="{{.DIST}}/{{.BINARY}}_{{.VERSION}}_${os}_${arch}${ext}"
+          echo "building $out"
+          GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "{{.LDFLAGS}}" -o "$out" {{.CMD}}
+      - echo "release artifacts in {{.DIST}}/"
+
+  docker:
+    desc: Build the Docker image (tags the detected version and :latest)
+    cmds:
+      - docker build -t {{.IMAGE}}:{{.VERSION}} -t {{.IMAGE}}:latest .
+
+  docker:run:
+    desc: Run the Docker image (reads .env for credentials/config)
+    deps: [docker]
+    cmds:
+      - docker run --rm -p 8080:8080 --env-file .env {{.IMAGE}}:latest
+
+  clean:
+    desc: Remove build artifacts
+    cmds:
+      - rm -rf {{.OUT}}
+
+  check:
+    desc: Format, vet and test — run before committing
+    cmds:
+      - task: fmt
+      - task: vet
+      - task: test

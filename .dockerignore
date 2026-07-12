@@ -1,0 +1,10 @@
+.git
+.github
+.out
+deployments
+*.md
+Dockerfile
+docker-compose.yml
+.dockerignore
+.gitignore
+**/*_test.go

@@ -1,0 +1,14 @@
+services:
+  prometheus-s3-exporter:
+    build: .
+    image: ghcr.io/makerspace-darmstadt/prometheus-s3-exporter:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      S3_ENDPOINT: "https://fsn1.your-objectstorage.com"
+      AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID}"
+      AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY}"
+      AWS_REGION: "fsn1"
+      LISTEN_ADDRESS: ":8080"
+      SCRAPE_TIMEOUT: "10s"

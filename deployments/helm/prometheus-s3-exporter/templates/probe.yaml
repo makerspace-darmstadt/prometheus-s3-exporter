@@ -1,0 +1,29 @@
+{{- if .Values.probe.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: {{ include "prometheus-s3-exporter.fullname" . }}
+  namespace: {{ .Values.probe.namespace | default .Release.Namespace }}
+  labels:
+    {{- include "prometheus-s3-exporter.labels" . | nindent 4 }}
+    {{- with .Values.probe.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  interval: {{ .Values.probe.interval }}
+  scrapeTimeout: {{ .Values.probe.scrapeTimeout }}
+  # The exporter reads the bucket from ?target=<name>, exactly like blackbox_exporter.
+  prober:
+    url: {{ include "prometheus-s3-exporter.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}
+    path: /probe
+  targets:
+    staticConfig:
+      static:
+        {{- range .Values.probe.targets }}
+        - {{ . | quote }}
+        {{- end }}
+      relabelingConfigs:
+        # Surface the bucket name as the `instance` label.
+        - sourceLabels: [__param_target]
+          targetLabel: instance
+{{- end }}

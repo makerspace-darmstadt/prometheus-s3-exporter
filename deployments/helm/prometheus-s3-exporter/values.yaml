@@ -1,0 +1,115 @@
+# Default values for prometheus-s3-exporter.
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/makerspace-darmstadt/prometheus-s3-exporter
+  pullPolicy: IfNotPresent
+  # Overrides the image tag. Defaults to the chart's appVersion.
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Non-secret exporter configuration (rendered as env vars).
+config:
+  # S3 endpoint URL.
+  endpoint: "https://fsn1.your-objectstorage.com"
+  # Region used for SigV4 signing (Hetzner: fsn1, nbg1, hel1).
+  region: "fsn1"
+  # Address the exporter binds to inside the container.
+  listenAddress: ":8080"
+  # Per-request HEAD timeout (Go duration).
+  scrapeTimeout: "10s"
+
+# S3 credentials.
+credentials:
+  # Option A — provide the keys here and the chart creates a Secret.
+  accessKey: ""
+  secretKey: ""
+  # Option B — reference an existing Secret instead. When set, accessKey/secretKey
+  # above are ignored. The Secret must contain the keys named below.
+  existingSecret: ""
+  accessKeySecretKey: "AWS_ACCESS_KEY_ID"
+  secretKeySecretKey: "AWS_SECRET_ACCESS_KEY"
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+service:
+  type: ClusterIP
+  port: 8080
+  annotations: {}
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+
+livenessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 20
+
+readinessProbe:
+  httpGet:
+    path: /
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 20
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# ServiceMonitor scrapes the exporter's own /metrics (go_* / process_* runtime
+# metrics). Requires the Prometheus Operator CRDs.
+serviceMonitor:
+  enabled: false
+  # Namespace for the ServiceMonitor (defaults to the release namespace).
+  namespace: ""
+  # Extra labels — usually to match your Prometheus `serviceMonitorSelector`.
+  labels: {}
+  interval: 30s
+  scrapeTimeout: 10s
+  relabelings: []
+  metricRelabelings: []
+
+# Probe uses the Prometheus Operator `Probe` CRD to scrape one series per bucket
+# through /probe?target=<bucket>. This is how the actual bucket metrics are
+# collected. Requires the Prometheus Operator CRDs.
+probe:
+  enabled: false
+  namespace: ""
+  labels: {}
+  interval: 60s
+  scrapeTimeout: 30s
+  # Buckets to scrape.
+  targets: []
+  #  - example
+  #  - backups
+  #  - media

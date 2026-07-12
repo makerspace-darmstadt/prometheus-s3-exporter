@@ -1,0 +1,29 @@
+{{ include "prometheus-s3-exporter.fullname" . }} has been deployed.
+
+The exporter is reachable in-cluster at:
+
+  http://{{ include "prometheus-s3-exporter.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}
+
+Endpoints:
+  /metrics                 exporter runtime metrics (go_* / process_*)
+  /probe?target=<bucket>   scrape a single bucket
+
+Quick check with port-forward:
+
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "prometheus-s3-exporter.fullname" . }} {{ .Values.service.port }}:{{ .Values.service.port }}
+  curl "localhost:{{ .Values.service.port }}/probe?target=<bucket>"
+
+{{ if not .Values.probe.enabled -}}
+Bucket metrics are collected via the Prometheus Operator `Probe` CRD, which is
+currently DISABLED. Enable it and list your buckets to start scraping:
+
+  probe:
+    enabled: true
+    targets:
+      - example
+      - backups
+{{- else -}}
+A `Probe` resource is scraping {{ len .Values.probe.targets }} bucket(s):
+{{ range .Values.probe.targets }}  - {{ . }}
+{{ end }}
+{{- end }}
