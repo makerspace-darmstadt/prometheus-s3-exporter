@@ -474,7 +474,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "s3_bucket_size_bytes{bucket=~\"$bucket\"}",
+          "expr": "sum(s3_bucket_size_bytes{bucket=~\"$bucket\"}) by (bucket)",
           "refId": "Size",
           "format": "table",
           "instant": true,
@@ -486,7 +486,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "s3_bucket_objects_total{bucket=~\"$bucket\"}",
+          "expr": "sum(s3_bucket_objects_total{bucket=~\"$bucket\"}) by (bucket)",
           "refId": "Objects",
           "format": "table",
           "instant": true,
@@ -498,7 +498,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "delta(s3_bucket_size_bytes{bucket=~\"$bucket\"}[24h])",
+          "expr": "sum(delta(s3_bucket_size_bytes{bucket=~\"$bucket\"}[24h])) by (bucket)",
           "refId": "Growth",
           "format": "table",
           "instant": true,
@@ -510,7 +510,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "s3_bucket_scrape_success{bucket=~\"$bucket\"}",
+          "expr": "min(s3_bucket_scrape_success{bucket=~\"$bucket\"}) by (bucket)",
           "refId": "Health",
           "format": "table",
           "instant": true,
@@ -522,7 +522,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "s3_bucket_scrape_duration_seconds{bucket=~\"$bucket\"}",
+          "expr": "max(s3_bucket_scrape_duration_seconds{bucket=~\"$bucket\"}) by (bucket)",
           "refId": "Duration",
           "format": "table",
           "instant": true,
