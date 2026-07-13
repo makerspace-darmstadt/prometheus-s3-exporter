@@ -20,6 +20,7 @@ flat regardless of how many objects a bucket holds.
 
 ## Contents
 
+- [Supported endpoints](#supported-endpoints)
 - [Metrics](#metrics)
 - [How scraping works](#how-scraping-works)
 - [Configuration](#configuration)
@@ -33,6 +34,34 @@ flat regardless of how many objects a bucket holds.
 - [Project layout](#project-layout)
 - [Development](#development)
 - [How it works internally](#how-it-works-internally)
+
+## Supported endpoints
+
+> [!IMPORTANT]
+> This exporter only works against **Ceph RadosGW (RGW)** endpoints. It reads
+> the `x-rgw-object-count` and `x-rgw-bytes-used` headers that RGW returns on a
+> `HEAD Bucket` request. Endpoints that don't emit those headers will report
+> `s3_bucket_scrape_success = 0` for every bucket — there is no fallback to
+> `ListObjects`.
+
+**Supported** — any Ceph RadosGW deployment, for example:
+
+- **Hetzner Object Storage**
+- Self-hosted **Ceph RadosGW** clusters
+- Other providers whose object storage is backed by Ceph RGW
+
+**Not supported** — S3-compatible services that are *not* RGW and therefore
+don't return the `x-rgw-*` headers, for example:
+
+- **Amazon S3**
+- **MinIO**
+- **Backblaze B2**, **Cloudflare R2**, **Wasabi**, Google Cloud Storage, and
+  most other non-Ceph S3 implementations
+
+If you need bucket metrics from a non-RGW endpoint, use a `ListObjects`-based
+exporter such as [`ribbybibby/s3_exporter`](https://github.com/ribbybibby/s3_exporter)
+instead — it works on any S3-compatible API at the cost of enumerating objects
+on every scrape.
 
 ## Metrics
 
